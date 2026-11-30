@@ -45,5 +45,10 @@ namespace Entities
         // Navigation property to Country
         [ForeignKey("CountryID")]
         public virtual Country? Country { get; set; }
+
+        public override string ToString()
+        {
+            return $"PersonID: {PersonID}, Name: {PersonName}, Email: {Email}, DateOfBirth: {DateOfBirth}, Gender: {Gender}, Country: {Country?.CountryName}, Address: {Address}, ReceiveNewsLetters: {ReceiveNewsLetters}, TIN: {TIN}";
+        }
     }
 }

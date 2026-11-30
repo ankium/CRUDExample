@@ -9,6 +9,8 @@ using FluentAssertions;
 using RepositoryContracts;
 using Moq;
 using System.Linq.Expressions;
+using Microsoft.Extensions.Logging;
+using Serilog;
 
 namespace CRUDTest
 {
@@ -20,6 +22,8 @@ namespace CRUDTest
         private readonly IPersonsRepository _personsRepository;
         private readonly ITestOutputHelper _testOutputHelper;
         private readonly IFixture _fixture;
+        private readonly Mock<ILogger<PersonsService>> _loggerMock;
+        private readonly Mock<IDiagnosticContext> _diagnosticContextMock;
 
         // constructor
         public PersonsServiceTest(ITestOutputHelper testOutputHelper)
@@ -27,7 +31,10 @@ namespace CRUDTest
             _fixture = new Fixture();
             _personsRepositoryMock = new Mock<IPersonsRepository>();
             _personsRepository = _personsRepositoryMock.Object;
-            _personsService = new PersonsService(_personsRepository);
+            _loggerMock = new Mock<ILogger<PersonsService>>();
+            _diagnosticContextMock = new Mock<IDiagnosticContext>();
+
+            _personsService = new PersonsService(_personsRepository, _loggerMock.Object, _diagnosticContextMock.Object);
             _testOutputHelper = testOutputHelper;
         }
 

@@ -15,6 +15,8 @@ using CsvHelper.Configuration;
 using OfficeOpenXml;
 using RepositoryContracts;
 using Microsoft.Extensions.Logging;
+using Serilog;
+using SerilogTimings;
 
 namespace Services
 {
@@ -23,11 +25,13 @@ namespace Services
         // private fields
         private readonly IPersonsRepository _personsRepository;
         private readonly ILogger<PersonsService> _logger;
+        private readonly IDiagnosticContext _diagnosticContext;
         // constructor
-        public PersonsService(IPersonsRepository personsRepository, ILogger<PersonsService> logger)
+        public PersonsService(IPersonsRepository personsRepository, ILogger<PersonsService> logger, IDiagnosticContext diagnosticContext)
         {
             _personsRepository = personsRepository;
             _logger = logger;
+            _diagnosticContext = diagnosticContext;
         }
 
         public async Task<PersonResponse> AddPerson(PersonAddRequest? personAddRequest)
@@ -72,22 +76,27 @@ namespace Services
         public async Task<List<PersonResponse>> GetFilteredPersons(string searchBy, string? searchString)
         {
             _logger.LogInformation("GetFilteredPersons method of PersonsService invoked");
-            List<Person> persons = searchBy switch
+            List<Person> persons;
+            using (Operation.Time("Time for filtered persons from database"))
             {
-                nameof(PersonResponse.PersonName) => await _personsRepository.GetFilteredPersons(temp=>temp.PersonName.Contains(searchString)),
+                persons = searchBy switch
+                {
+                    nameof(PersonResponse.PersonName) => await _personsRepository.GetFilteredPersons(temp => temp.PersonName.Contains(searchString)),
 
-                nameof(PersonResponse.Email) => await _personsRepository.GetFilteredPersons(temp => temp.Email.Contains(searchString)),
+                    nameof(PersonResponse.Email) => await _personsRepository.GetFilteredPersons(temp => temp.Email.Contains(searchString)),
 
-                nameof(PersonResponse.DateOfBirth) => await _personsRepository.GetFilteredPersons(temp => temp.DateOfBirth.ToString().Contains(searchString)),
+                    nameof(PersonResponse.DateOfBirth) => await _personsRepository.GetFilteredPersons(temp => temp.DateOfBirth.ToString().Contains(searchString)),
 
-                nameof(PersonResponse.Gender) => await _personsRepository.GetFilteredPersons(temp=>temp.Gender.Contains(searchString)),
+                    nameof(PersonResponse.Gender) => await _personsRepository.GetFilteredPersons(temp => temp.Gender.Contains(searchString)),
 
-                nameof(PersonResponse.CountryID) => await _personsRepository.GetFilteredPersons(temp=>temp.Country.CountryName.Contains(searchString)),
+                    nameof(PersonResponse.CountryID) => await _personsRepository.GetFilteredPersons(temp => temp.Country.CountryName.Contains(searchString)),
 
-                nameof(PersonResponse.Address) => await _personsRepository.GetFilteredPersons(temp => temp.Address.Contains(searchString)),
+                    nameof(PersonResponse.Address) => await _personsRepository.GetFilteredPersons(temp => temp.Address.Contains(searchString)),
 
-                _ => await _personsRepository.GetAllPersons()
-            };
+                    _ => await _personsRepository.GetAllPersons()
+                };
+            }
+            _diagnosticContext.Set("Persons", persons);
             return persons.Select(temp => temp.ToPersonResponse()).ToList();
 
         }
@@ -186,7 +195,7 @@ namespace Services
                 Delimiter = ","
             };
 
-            CsvWriter csvWriter = new CsvWriter(streamWriter,csvConfiguration);
+            CsvWriter csvWriter = new CsvWriter(streamWriter, csvConfiguration);
             csvWriter.WriteField(nameof(PersonResponse.PersonName));
             csvWriter.WriteField(nameof(PersonResponse.Email));
             csvWriter.WriteField(nameof(PersonResponse.DateOfBirth));

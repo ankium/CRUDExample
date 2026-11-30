@@ -2,6 +2,7 @@
 using CRUDExample.Controllers;
 using FluentAssertions;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
 using Moq;
 using ServiceContracts;
 using ServiceContracts.DTO;
@@ -18,6 +19,7 @@ namespace CRUDTest
         private readonly ICountriesService _countriesService;
         private readonly Mock<IPersonsService> _personsServiceMock;
         private readonly Mock<ICountriesService> _countriesServiceMock;
+        private readonly ILogger<PersonsController> _logger;
         private readonly Fixture _fixture;
         public PersonsControllerTest()
         {
@@ -26,6 +28,7 @@ namespace CRUDTest
             _countriesServiceMock = new Mock<ICountriesService>();
             _personsService = _personsServiceMock.Object;
             _countriesService = _countriesServiceMock.Object;
+            _logger = new LoggerFactory().CreateLogger<PersonsController>();
         }
 
         #region Index
@@ -34,7 +37,7 @@ namespace CRUDTest
         {
             // Arrange
             List<PersonResponse> persons_response_list = _fixture.Create<List<PersonResponse>>();
-            PersonsController personsController = new PersonsController(_personsService, _countriesService);
+            PersonsController personsController = new PersonsController(_personsService, _countriesService, _logger);
 
             _personsServiceMock.Setup(temp=>temp.GetFilteredPersons(It.IsAny<string>(),It.IsAny<string>())).ReturnsAsync(persons_response_list);
             _personsServiceMock.Setup(temp=>temp.GetSortedPersons(It.IsAny<List<PersonResponse>>(), It.IsAny<string>(), It.IsAny<SortOrderOptions>())).ReturnsAsync(persons_response_list);
@@ -61,7 +64,7 @@ namespace CRUDTest
             _countriesServiceMock.Setup(temp => temp.GetAllCountries()).ReturnsAsync(countries_response_list);
             _personsServiceMock.Setup(temp=>temp.AddPerson(It.IsAny<PersonAddRequest>())).ReturnsAsync(person_response);
 
-            PersonsController personsController = new PersonsController(_personsService, _countriesService);
+            PersonsController personsController = new PersonsController(_personsService, _countriesService, _logger);
 
             // Act
             personsController.ModelState.AddModelError("PersonName", "Person Name is required");
@@ -84,7 +87,7 @@ namespace CRUDTest
             _countriesServiceMock.Setup(temp => temp.GetAllCountries()).ReturnsAsync(countries_response_list);
             _personsServiceMock.Setup(temp => temp.AddPerson(It.IsAny<PersonAddRequest>())).ReturnsAsync(person_response);
 
-            PersonsController personsController = new PersonsController(_personsService, _countriesService);
+            PersonsController personsController = new PersonsController(_personsService, _countriesService, _logger);
 
             // Act
             IActionResult result = await personsController.Create(person_add_request);

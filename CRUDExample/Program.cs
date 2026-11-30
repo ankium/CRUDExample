@@ -4,52 +4,80 @@ using Microsoft.EntityFrameworkCore;
 using Entities;
 using RepositoryContracts;
 using Repositories;
+using Serilog;
+using Serilog.AspNetCore;
 
-var builder = WebApplication.CreateBuilder(args);
 
-// Logging
-builder.Logging.ClearProviders();
-builder.Logging.AddConsole();
-builder.Logging.AddDebug();
+// 阶段 1：引导 Logger，用于捕获 Host 构建前的启动异常
+Log.Logger = new LoggerConfiguration()
+    .MinimumLevel.Override("Microsoft", Serilog.Events.LogEventLevel.Warning) // 减少框架噪音
+    .Enrich.FromLogContext()
+    .WriteTo.Console()
+    .CreateBootstrapLogger();
 
-builder.Services.AddControllersWithViews();
-
-// Use dependency injection to register services and repositories
-builder.Services.AddScoped<ICountriesService, CountriesService>();
-builder.Services.AddScoped<IPersonsService, PersonsService>();
-builder.Services.AddScoped<ICountriesRepository, CountriesRepository>();
-builder.Services.AddScoped<IPersonsRepository, PersonsRepository>();
-
-// Add DbContext with SQL Server provider
-builder.Services.AddDbContext<ApplicationDbContext>(options =>
+try
 {
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
-});
+    Log.Information("Starting web application");
 
-// 注册 HTTP 日志记录中间件
-builder.Services.AddHttpLogging(options =>
-{
-    options.LoggingFields = Microsoft.AspNetCore.HttpLogging.HttpLoggingFields.RequestProperties | Microsoft.AspNetCore.HttpLogging.HttpLoggingFields.ResponsePropertiesAndHeaders;
-});
+    var builder = WebApplication.CreateBuilder(args);
 
-var app = builder.Build();
+    // 阶段 2：接入完整 Logger，从 appsettings.json 和 DI 读取配置
+    builder.Host.UseSerilog((context, services, configuration) => configuration
+        .ReadFrom.Configuration(context.Configuration)
+        .ReadFrom.Services(services)
+        .Enrich.FromLogContext());
 
-if (app.Environment.IsDevelopment())
-{
-    app.UseDeveloperExceptionPage();
+    builder.Services.AddControllersWithViews();
+
+    // Use dependency injection to register services and repositories
+    builder.Services.AddScoped<ICountriesService, CountriesService>();
+    builder.Services.AddScoped<IPersonsService, PersonsService>();
+    builder.Services.AddScoped<ICountriesRepository, CountriesRepository>();
+    builder.Services.AddScoped<IPersonsRepository, PersonsRepository>();
+
+    // Add DbContext with SQL Server provider
+    builder.Services.AddDbContext<ApplicationDbContext>(options =>
+    {
+        options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
+    });
+
+    builder.Services.AddHttpLogging(options =>
+    {
+        options.LoggingFields = Microsoft.AspNetCore.HttpLogging.HttpLoggingFields.RequestProperties | Microsoft.AspNetCore.HttpLogging.HttpLoggingFields.ResponsePropertiesAndHeaders;
+    });
+
+    var app = builder.Build();
+
+    if (app.Environment.IsDevelopment())
+    {
+        app.UseDeveloperExceptionPage();
+    }
+
+    if (builder.Environment.IsEnvironment("Test") == false)
+    {
+        Rotativa.AspNetCore.RotativaConfiguration.Setup(builder.Environment.WebRootPath, "Rotativa");
+    }
+
+    app.UseHttpLogging();
+    app.UseStaticFiles();
+    // 启用结构化 HTTP 请求日志中间件（建议放在 UseRouting 之前）
+    app.UseSerilogRequestLogging();
+    app.UseRouting();
+    app.MapControllers();
+
+    app.Run();
 }
-
-if (builder.Environment.IsEnvironment("Test") == false)
+catch (Exception ex)
 {
-    Rotativa.AspNetCore.RotativaConfiguration.Setup(builder.Environment.WebRootPath, "Rotativa");
+    Log.Fatal(ex, "Application terminated unexpectedly");
+    return 1; // 返回非零退出码表示异常终止
 }
-
-app.UseHttpLogging();
-app.UseStaticFiles();
-app.UseRouting();
-app.MapControllers();
-
-app.Run();
+finally
+{
+    // 确保所有缓冲的日志在进程退出前被写入 Sink
+    await Log.CloseAndFlushAsync();
+}
+return 0;
 
 // Make the auto-generated Program accessible programmatically
 public partial class Program { }
