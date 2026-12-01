@@ -14,7 +14,7 @@ namespace CRUDExample.Filters.ActionFilters
         void IActionFilter.OnActionExecuted(ActionExecutedContext context)
         {
             // To do: Add after logic here
-            _logger.LogInformation("PersonsListActionFilter executed after the action method.");
+            _logger.LogInformation("{FilterName}.{MethodName} method.",nameof(PersonsListActionFilter),nameof(IActionFilter.OnActionExecuted));
             // Get the controller instance from the context
             PersonsController personsController = (PersonsController)context.Controller;
             // Retrieve the action arguments from HttpContext.Items and set them in ViewData
@@ -56,7 +56,7 @@ namespace CRUDExample.Filters.ActionFilters
         void IActionFilter.OnActionExecuting(ActionExecutingContext context)
         {
             // To do: Add before logic here
-            _logger.LogInformation("PersonsListActionFilter executed before the action method.");
+            _logger.LogInformation("{FilterName}.{MethodName} method.", nameof(PersonsListActionFilter), nameof(IActionFilter.OnActionExecuting));
             // Store the action arguments in HttpContext.Items for later use
             context.HttpContext.Items["arguments"] = context.ActionArguments;
             // Validate the searchBy parameter
