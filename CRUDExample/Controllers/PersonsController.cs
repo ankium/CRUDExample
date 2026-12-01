@@ -5,6 +5,7 @@ using ServiceContracts.DTO;
 using ServiceContracts.Enums;
 using Rotativa.AspNetCore;
 using System.Text;
+using CRUDExample.Filters.ActionFilters;
 
 namespace CRUDExample.Controllers
 {
@@ -26,30 +27,16 @@ namespace CRUDExample.Controllers
 
         [Route("index")]
         [Route("/")]
+        [TypeFilter(typeof(PersonsListActionFilter))]
         public async Task<IActionResult> Index(string searchBy, string? searchString, string sortBy = nameof(PersonResponse.PersonName), SortOrderOptions sortOrder = SortOrderOptions.ASC)
         {
             _logger.LogInformation("Index action method of PersonsController invoked");
             _logger.LogDebug("SearchBy: {searchBy}, SearchString: {searchString}, SortBy: {sortBy}, SortOrder: {sortOrder}", searchBy, searchString, sortBy, sortOrder);
 
-            //Search
-            ViewBag.SearchFields = new Dictionary<string, string>()
-            {
-                {nameof(PersonResponse.PersonName),"Person Name"},
-                {nameof(PersonResponse.Email),"Email"},
-                {nameof(PersonResponse.DateOfBirth),"Date Of Birth"},
-                {nameof(PersonResponse.Gender),"Gender"},
-                {nameof(PersonResponse.CountryID),"Country"},
-                {nameof(PersonResponse.Address),"Address"},
-            };
             List<PersonResponse> persons = await _personsService.GetFilteredPersons(searchBy, searchString);
-            ViewBag.CurrentSearchBy = searchBy;
-            ViewBag.CurrentSearchString = searchString;
 
             //Sort
-
             List<PersonResponse> sortedPersons = await _personsService.GetSortedPersons(persons, sortBy, sortOrder);
-            ViewBag.CurrentSortBy = sortBy;
-            ViewBag.CurrentSortOrder = sortOrder.ToString();
             return View(sortedPersons); //Views/Persons/Index.cshtml
         }
 
