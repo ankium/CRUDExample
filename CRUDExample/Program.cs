@@ -6,6 +6,9 @@ using RepositoryContracts;
 using Repositories;
 using Serilog;
 using Serilog.AspNetCore;
+using Microsoft.AspNetCore.Mvc;
+using CRUDExample.Filters.ActionFilters;
+using Microsoft.Extensions.Logging.Abstractions;
 
 
 // 阶段 1：引导 Logger，用于捕获 Host 构建前的启动异常
@@ -27,7 +30,23 @@ try
         .ReadFrom.Services(services)
         .Enrich.FromLogContext());
 
-    builder.Services.AddControllersWithViews();
+    builder.Services.AddControllersWithViews(options =>
+    {
+        // Add global action filter for response headers
+        options.Filters.Add(new TypeFilterAttribute(typeof(ResponseHeaderActionFilter))
+        {
+            Arguments = new object[] { "My-Key-From-Global", "My-Value-From-Global", 2 },
+            Order = 2
+        });
+
+        //var filter = new ResponseHeaderActionFilter(
+        //    NullLogger<ResponseHeaderActionFilter>.Instance,
+        //    "My-Key-From-Global",
+        //    "My-Value-From-Global",
+        //    2
+        //);
+        //options.Filters.Add(filter);
+    });
 
     // Use dependency injection to register services and repositories
     builder.Services.AddScoped<ICountriesService, CountriesService>();
