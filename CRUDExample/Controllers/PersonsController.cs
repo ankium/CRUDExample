@@ -7,6 +7,7 @@ using Rotativa.AspNetCore;
 using System.Text;
 using CRUDExample.Filters.ActionFilters;
 using CRUDExample.Filters.ResultFilters;
+using CRUDExample.Filters.ResourceFilters;
 
 namespace CRUDExample.Controllers
 {
@@ -62,6 +63,7 @@ namespace CRUDExample.Controllers
         [Route("[action]")]
         [HttpPost]
         [TypeFilter(typeof(PersonsCreateAndEditPostActionFilter))]
+        [TypeFilter(typeof(FeatureDisabledResourceFilter), Arguments = new object[] { false })]
         public async Task<IActionResult> Create(PersonAddRequest personRequest)
         {
             // Call the service method
