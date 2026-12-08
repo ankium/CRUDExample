@@ -8,7 +8,6 @@ using Serilog;
 using Serilog.AspNetCore;
 using Microsoft.AspNetCore.Mvc;
 using CRUDExample.Filters.ActionFilters;
-using Microsoft.Extensions.Logging.Abstractions;
 
 
 // 阶段 1：引导 Logger，用于捕获 Host 构建前的启动异常
@@ -30,18 +29,19 @@ try
         .ReadFrom.Services(services)
         .Enrich.FromLogContext());
 
-    builder.Services.AddControllersWithViews(options =>
-    {
-        // Add global action filter for response headers
-        options.Filters.Add(new ResponseHeaderActionFilter("My-Key-From-Global", "My-Value-From-Global", 2));
-    });
-
     // Use dependency injection to register services and repositories
     builder.Services.AddScoped<ICountriesService, CountriesService>();
     builder.Services.AddScoped<IPersonsService, PersonsService>();
     builder.Services.AddScoped<ICountriesRepository, CountriesRepository>();
     builder.Services.AddScoped<IPersonsRepository, PersonsRepository>();
     builder.Services.AddTransient<PersonsListActionFilter>();
+    builder.Services.AddTransient<ResponseHeaderActionFilter>();
+
+    builder.Services.AddControllersWithViews(options =>
+    {
+        // Add global action filter for response headers
+        options.Filters.Add(new ResponseHeaderActionFilterFactory("My-Key-From-Global", "My-Value-From-Global", 2));
+    });
 
     // Add DbContext with SQL Server provider
     builder.Services.AddDbContext<ApplicationDbContext>(options =>
