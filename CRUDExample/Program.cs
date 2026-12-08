@@ -33,19 +33,7 @@ try
     builder.Services.AddControllersWithViews(options =>
     {
         // Add global action filter for response headers
-        options.Filters.Add(new TypeFilterAttribute(typeof(ResponseHeaderActionFilter))
-        {
-            Arguments = new object[] { "My-Key-From-Global", "My-Value-From-Global", 2 },
-            Order = 2
-        });
-
-        //var filter = new ResponseHeaderActionFilter(
-        //    NullLogger<ResponseHeaderActionFilter>.Instance,
-        //    "My-Key-From-Global",
-        //    "My-Value-From-Global",
-        //    2
-        //);
-        //options.Filters.Add(filter);
+        options.Filters.Add(new ResponseHeaderActionFilter("My-Key-From-Global", "My-Value-From-Global", 2));
     });
 
     // Use dependency injection to register services and repositories
