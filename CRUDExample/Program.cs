@@ -53,6 +53,7 @@ try
     builder.Services.AddScoped<IPersonsService, PersonsService>();
     builder.Services.AddScoped<ICountriesRepository, CountriesRepository>();
     builder.Services.AddScoped<IPersonsRepository, PersonsRepository>();
+    builder.Services.AddTransient<PersonsListActionFilter>();
 
     // Add DbContext with SQL Server provider
     builder.Services.AddDbContext<ApplicationDbContext>(options =>
