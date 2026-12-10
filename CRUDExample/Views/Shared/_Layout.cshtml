@@ -9,19 +9,41 @@
 </head>
 <body>
     <div class="container">
-        <div class="navbar">
-            <div class="navbar-brand">
-                <img src="~/pictures/logo.png" asp-append-version="true" alt="Logo" width="20" height="20">
-            </div>
-            <ul>
-                <li>
-                    <a asp-controller="Persons" asp-action="Index">Persons</a>
-                    <a asp-controller="Countries" asp-action="UploadFromExcel">Upload Countries from Excel</a>
-                </li>
-            </ul>
-        </div>
         <div class="page-content">
-            @RenderBody()
+
+            <div class="margin-bottom">
+                <div id="top-bar-div" class="flex">
+                    <div id="app-title-div" class="flex-1">
+                        <h1 class="app-title">
+                            <i class="fa-solid fa-people-simple"></i>
+                            Contact Manager
+                        </h1>
+                    </div>
+                    <div id="search-box-div" class="flex-1 pr">
+                        <div class="navbar account-links">
+                            <ul>
+                                <li>
+                                    <a asp-controller="Account" asp-action="Register">Register</a>
+                                    <a asp-controller="Account" asp-action="Login">Login</a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="navbar mb">
+                <ul>
+                    <li>
+                        <a asp-controller="Persons" asp-action="Index">Persons</a>
+                        <a asp-controller="Countries" asp-action="UploadFromExcel">Upload Countries from Excel</a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="body">
+                @RenderBody()
+            </div>
         </div>
     </div>
     @RenderSection("scripts", required: false)

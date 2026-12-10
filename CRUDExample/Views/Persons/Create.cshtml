@@ -3,10 +3,25 @@
     ViewBag.Title = "Create Person";
 }
 
-<a asp-controller="Persons" asp-action="Index" class="link-hover">Back to Persons List</a>
-<h2>Create Person</h2>
+    <!--breadcrumb starts-->
+    <div class="flex">
+        <div class="flex-1">
+            <div class="text-grey">
+                <span>Contacts</span>
+                <i class="fa-solid fa-caret-right"></i>
+                <span class="text-grey">Persons</span>
+                 <i class="fa-solid fa-caret-right"></i>
+                <span class="text-grey">Create</span>
+            </div>
+        </div>
+        </div>
+        <!--breadcrumb ends-->
 
-<div class="center-box">
+<div class="form-container">
+
+    <a asp-controller="Persons" asp-action="Index" class="link-hover">Back to Persons List</a>
+<h2 class="text-large">Create Person</h2>
+
     <form asp-controller="Persons" asp-action="Create" method="post">
 
         @*PersonName*@
@@ -123,7 +138,7 @@
 
 @*Client-Side Validation*@
 
-@* @section scripts {
+@section scripts {
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js" asp-fallback-test=“window.jQuery”
             asp-fallback-src=”~/js/jquery.min.js”
             integrity="sha512-894YE6QWD5I59HgZOGReFYm4dnWc1Qt5NtvYSaNcOP+u1T9qYdvdihz0PPSiiqn/+/3e7Jo4EaG7TubfWGUrMQ=="
@@ -139,5 +154,5 @@
     asp-fallback-test="window.jQuery.validate.unobtrusive" asp-fallback-src="~/js/jquery.validate.unobtrusive.min.js"
     integrity="sha512-o6XqxgrUsKmchwy9G5VRNWSSxTS4Urr4loO6/0hYdpWmFUfHqGzawGxeQGMDqYzxjY9sbktPbNlkIQJWagVZQg=="
     crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-} *@
+}
 

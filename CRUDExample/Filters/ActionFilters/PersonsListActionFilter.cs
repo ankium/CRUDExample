@@ -1,6 +1,8 @@
 ﻿using CRUDExample.Controllers;
+using Entities;
 using Microsoft.AspNetCore.Mvc.Filters;
 using ServiceContracts.DTO;
+using ServiceContracts.Enums;
 
 namespace CRUDExample.Filters.ActionFilters
 {
@@ -27,17 +29,28 @@ namespace CRUDExample.Filters.ActionFilters
                     {
                         personsController.ViewData["CurrentSearchBy"] = arguments["searchBy"]?.ToString();
                     }
+
                     if (arguments.ContainsKey("searchString"))
                     {
                         personsController.ViewData["CurrentSearchString"] = arguments["searchString"]?.ToString();
                     }
+
                     if (arguments.ContainsKey("sortBy"))
                     {
                         personsController.ViewData["CurrentSortBy"] = arguments["sortBy"]?.ToString();
                     }
+                    else
+                    {
+                        personsController.ViewData["CurrentSortBy"] = nameof(PersonResponse.PersonName);
+                    }
+
                     if (arguments.ContainsKey("sortOrder"))
                     {
                         personsController.ViewData["CurrentSortOrder"] = arguments["sortOrder"]?.ToString();
+                    }
+                    else
+                    {
+                        personsController.ViewData["CurrentSortOrder"] = nameof(SortOrderOptions.ASC);
                     }
                 }
             }
