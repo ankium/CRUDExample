@@ -36,8 +36,4 @@
     <InternalsVisibleTo Include="../CRUDTest/CRUDTest.csproj" />
   </ItemGroup>
   
-  <ItemGroup>
-    <Folder Include="logs\" />
-  </ItemGroup>
-
 </Project>

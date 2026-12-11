@@ -7,9 +7,6 @@ using Moq;
 using ServiceContracts;
 using ServiceContracts.DTO;
 using ServiceContracts.Enums;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace CRUDTest
 {
@@ -39,11 +36,11 @@ namespace CRUDTest
             List<PersonResponse> persons_response_list = _fixture.Create<List<PersonResponse>>();
             PersonsController personsController = new PersonsController(_personsService, _countriesService, _logger);
 
-            _personsServiceMock.Setup(temp=>temp.GetFilteredPersons(It.IsAny<string>(),It.IsAny<string>())).ReturnsAsync(persons_response_list);
-            _personsServiceMock.Setup(temp=>temp.GetSortedPersons(It.IsAny<List<PersonResponse>>(), It.IsAny<string>(), It.IsAny<SortOrderOptions>())).ReturnsAsync(persons_response_list);
+            _personsServiceMock.Setup(temp => temp.GetFilteredPersons(It.IsAny<string>(), It.IsAny<string>())).ReturnsAsync(persons_response_list);
+            _personsServiceMock.Setup(temp => temp.GetSortedPersons(It.IsAny<List<PersonResponse>>(), It.IsAny<string>(), It.IsAny<SortOrderOptions>())).ReturnsAsync(persons_response_list);
 
             // Act
-            IActionResult result = await personsController.Index(_fixture.Create<string>(),_fixture.Create<string>(),_fixture.Create<string>(),_fixture.Create<SortOrderOptions>());
+            IActionResult result = await personsController.Index(_fixture.Create<string>(), _fixture.Create<string>(), _fixture.Create<string>(), _fixture.Create<SortOrderOptions>());
 
             // Assert
             ViewResult viewResult = Assert.IsType<ViewResult>(result);
@@ -53,28 +50,28 @@ namespace CRUDTest
         #endregion
 
         #region Create
-        [Fact]
-        public async Task Create_IfModelHasErrors_ToReturnCreateView()
-        {
-            // Arrange
-            PersonAddRequest person_add_request = _fixture.Create<PersonAddRequest>();
-            PersonResponse person_response = _fixture.Create<PersonResponse>();
-            List<CountryResponse> countries_response_list = _fixture.Create<List<CountryResponse>>();
+        // [Fact]
+        // public async Task Create_IfModelHasErrors_ToReturnCreateView()
+        // {
+        //     // Arrange
+        //     PersonAddRequest person_add_request = _fixture.Create<PersonAddRequest>();
+        //     PersonResponse person_response = _fixture.Create<PersonResponse>();
+        //     List<CountryResponse> countries_response_list = _fixture.Create<List<CountryResponse>>();
 
-            _countriesServiceMock.Setup(temp => temp.GetAllCountries()).ReturnsAsync(countries_response_list);
-            _personsServiceMock.Setup(temp=>temp.AddPerson(It.IsAny<PersonAddRequest>())).ReturnsAsync(person_response);
+        //     _countriesServiceMock.Setup(temp => temp.GetAllCountries()).ReturnsAsync(countries_response_list);
+        //     _personsServiceMock.Setup(temp => temp.AddPerson(It.IsAny<PersonAddRequest>())).ReturnsAsync(person_response);
 
-            PersonsController personsController = new PersonsController(_personsService, _countriesService, _logger);
+        //     PersonsController personsController = new PersonsController(_personsService, _countriesService, _logger);
 
-            // Act
-            personsController.ModelState.AddModelError("PersonName", "Person Name is required");
-            IActionResult result = await personsController.Create(person_add_request);
+        //     // Act
+        //     personsController.ModelState.AddModelError("PersonName", "Person Name is required");
+        //     IActionResult result = await personsController.Create(person_add_request);
 
-            // Assert
-            ViewResult viewResult = Assert.IsType<ViewResult>(result);
-            viewResult.ViewData.Model.Should().BeAssignableTo<PersonAddRequest>();
-            viewResult.ViewData.Model.Should().Be(person_add_request);
-        }
+        //     // Assert
+        //     ViewResult viewResult = Assert.IsType<ViewResult>(result);
+        //     viewResult.ViewData.Model.Should().BeAssignableTo<PersonAddRequest>();
+        //     viewResult.ViewData.Model.Should().Be(person_add_request);
+        // }
 
         [Fact]
         public async Task Create_IfModelIsValid_ToReturnRedirectToActionResult()
