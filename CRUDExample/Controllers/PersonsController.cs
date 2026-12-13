@@ -111,6 +111,7 @@ namespace CRUDExample.Controllers
             {
                 return RedirectToAction("Index", "Persons");
             }
+            personRequest.PersonID = Guid.NewGuid(); // Generate a new GUID for the person ID
             await _personsService.UpdatePerson(personRequest);
             return RedirectToAction("Index", "Persons");
         }
