@@ -20,7 +20,7 @@ namespace CRUDExample.Middleware
             _diagnosticContext = diagnosticContext;
         }
 
-        public async Task Invoke(HttpContext httpContext)
+        public async Task InvokeAsync(HttpContext httpContext)
         {
             try
             {

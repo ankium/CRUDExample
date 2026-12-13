@@ -43,7 +43,8 @@ try
     else
     {
         app.UseExceptionHandler("/Error");
-        app.UseExceptionHandlingMiddleware();
+        //app.UseExceptionHandlingMiddleware();
+        app.UseMiddleware<ExceptionHandlingMiddleware>();
     }
 
     if (builder.Environment.IsEnvironment("Test") == false)
