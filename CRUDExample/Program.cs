@@ -42,6 +42,7 @@ try
     }
     else
     {
+        app.UseExceptionHandler("/Error");
         app.UseExceptionHandlingMiddleware();
     }
 

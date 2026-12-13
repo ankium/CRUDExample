@@ -38,8 +38,10 @@ namespace CRUDExample.Middleware
                     _logger.LogError("{ExceptionType}.{ExceptionMessage}", ex.GetType().Name, ex.Message);
                 }
 
-                httpContext.Response.StatusCode = StatusCodes.Status500InternalServerError;
-                await httpContext.Response.WriteAsync("An unexpected error occurred. Please try again later.");
+                //httpContext.Response.StatusCode = StatusCodes.Status500InternalServerError;
+                //await httpContext.Response.WriteAsync("An unexpected error occurred. Please try again later.");
+
+                throw;
             }
         }
     }
