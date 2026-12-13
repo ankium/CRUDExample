@@ -9,6 +9,7 @@ using Serilog.AspNetCore;
 using Microsoft.AspNetCore.Mvc;
 using CRUDExample.Filters.ActionFilters;
 using CRUDExample;
+using CRUDExample.Middleware;
 
 
 // 阶段 1：引导 Logger，用于捕获 Host 构建前的启动异常
@@ -38,6 +39,10 @@ try
     if (app.Environment.IsDevelopment())
     {
         app.UseDeveloperExceptionPage();
+    }
+    else
+    {
+        app.UseExceptionHandlingMiddleware();
     }
 
     if (builder.Environment.IsEnvironment("Test") == false)

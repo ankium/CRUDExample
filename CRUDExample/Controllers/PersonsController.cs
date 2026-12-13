@@ -15,7 +15,7 @@ namespace CRUDExample.Controllers
 {
     [Route("[controller]")]
     [ResponseHeaderActionFilterFactory("My-Key-From-Controller", "My-Value-From-Controller", 3)]
-    [TypeFilter(typeof(HandleExceptionFilter))]
+    //[TypeFilter(typeof(HandleExceptionFilter))]
     [TypeFilter(typeof(PersonAlwaysRunResultFilter))]
     public class PersonsController : Controller
     {
